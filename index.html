@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>山鸡区间三转二</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+    --neon: #a855f7;
+    --neon-bright: #c084fc;
+    --neon-pink: #d946ef;
+    --neon-deep: #7c3aed;
+    --neon-glow: 0 0 12px rgba(168,85,247,0.55), 0 0 32px rgba(168,85,247,0.22);
+    --neon-glow-strong: 0 0 18px rgba(192,132,252,0.75), 0 0 48px rgba(168,85,247,0.35);
+    --bg-deep: #05030a;
+    --glass-bg: rgba(20, 13, 34, 0.85);
+    --glass-border: rgba(168, 85, 247, 0.26);
+    --glass-shadow: 0 0 24px rgba(124,58,237,0.14), inset 0 1px 0 rgba(255,255,255,0.04);
+    --text-primary: #f2ecff;
+    --text-secondary: #b4a7cf;
+    --text-muted: #7d7196;
+    --danger: #f472b6;
+    --success: #4ade80;
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --radius-sm: 12px;
+    --radius-full: 999px;
+    --gold: #c084fc;
+    --gold-light: #d8b4fe;
+    --gold-dark: #9333ea;
+    --purple: #a855f7;
+    --ai: #8b5cf6;
+    --transition: all 0.3s ease;
+}
+
+/* ================= 左上角悬浮 Logo 图片 ================= */
+.top-left-logo {
+    position: absolute;
+    top: -10px;
+    left: 10px;
+    width: 100px;
+    height: auto;
+    z-index: 100;
+    border-radius: 12px;
+    border: 2px solid var(--neon-bright);
+    box-shadow: 0 0 20px rgba(168,85,247,0.6), inset 0 0 10px rgba(168,85,247,0.4);
+    animation: floatLogo 3s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes floatLogo {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(5px) scale(1.02); }
+}
+
+/* ================= 流动文字背景 ================= */
+.bg-marquee-container {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    opacity: 0.12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.bg-marquee-text {
+    font-size: 40px;
+    font-weight: 900;
+    color: #fff;
+    white-space: nowrap;
+    font-family: monospace;
+    transform: rotate(-25deg) scale(1.5);
+    animation: marqueeMove 30s linear infinite;
+    line-height: 2;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(168,85,247,0.8);
+}
+@keyframes marqueeMove {
+    0% { transform: rotate(-25deg) translateY(0) scale(1.5); }
+    100% { transform: rotate(-25deg) translateY(-50%) scale(1.5); }
+}
+
+/* ================= 顶部广告横幅 ================= */
+.top-banner {
+    position: relative;
+    z-index: 2;
+    background: rgba(20, 13, 34, 0.95);
+    border-bottom: 2px solid var(--neon);
+    color: var(--gold-light);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 8px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    box-shadow: 0 0 15px rgba(168,85,247,0.5);
+    margin: -16px -14px 16px -14px;
+    text-shadow: 0 0 8px rgba(168,85,247,0.8);
+}
+.top-banner span {
+    display: inline-block;
+    padding-left: 100%;
+    animation: bannerScroll 15s linear infinite;
+}
+@keyframes bannerScroll {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(-100%, 0); }
+}
+
+/* ================= 页面主体 ================= */
+body {
+    font-family: -apple-system, 'Inter', 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    min-height: 100vh;
+    padding: 110px 14px 90px; 
+    
+    background: #05030a;
+    background-attachment: fixed;
+    position: relative;
+    color: var(--text-primary);
+    overflow-x: hidden;
+    transition: background 0.5s ease;
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: url('https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=2000&auto=format&fit=crop') no-repeat center center;
+    background-size: cover;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    z-index: -2;
+    pointer-events: none;
+}
+body.bg-image::after { opacity: 1; }
+
+body::before {
+    content: '';
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    pointer-events:none;
+    z-index:-1;
+    transition: background 0.5s ease;
+    background:
+        radial-gradient(700px 480px at 92% -10%, rgba(168,85,247,0.24), transparent 65%),
+        radial-gradient(620px 440px at -12% 12%, rgba(124,58,237,0.20), transparent 65%);
+}
+body.bg-image::before {
+    background:
+        linear-gradient(rgba(10, 15, 30, 0.6), rgba(5, 10, 25, 0.75)),
+        radial-gradient(700px 480px at 92% -10%, rgba(168,85,247,0.15), transparent 65%),
+        radial-gradient(620px 440px at -12% 12%, rgba(124,58,237,0.15), transparent 65%);
+}
+
+.main-container { max-width: 480px; margin:0 auto; position:relative; z-index:2; }
+body.bg-image .card {
+    background: rgba(15, 10, 25, 0.88);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+.card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: 20px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--glass-shadow);
+    transition: var(--transition);
+}
+.card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-shadow: 0 0 10px rgba(192,132,252,0.55);
+}
+.card-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 16px;
+    background: linear-gradient(to bottom, var(--neon-bright), var(--neon-deep));
+    border-radius: 2px;
+    box-shadow: 0 0 10px rgba(168,85,247,0.85);
+}
+
+.nav-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-left: 100px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-text h2 {
+    font-size: 18px; font-weight: 800; color: var(--text-primary); line-height: 1.2;
+    text-shadow: 0 0 14px rgba(168,85,247,0.75);
+}
+.brand-text p { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+
+.theme-btn {
+    width: 40px; height: 40px;
+    border-radius: var(--radius-full);
+    background: rgba(30,18,52,0.85);
+    border: 1px solid rgba(168,85,247,0.45);
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--neon-bright);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 14px rgba(168,85,247,0.45), inset 0 0 12px rgba(168,85,247,0.15);
+    transition: var(--transition);
+}
+.theme-btn:hover { box-shadow: var(--neon-glow-strong); }
+
+.oracle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.draw-info { display: flex; flex-direction: column; gap: 8px; }
+.draw-label { font-size: 10px; font-weight: 600; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+.balls { display: flex; gap: 8px; }
+.ball {
+    width: 52px; height: 52px;
+    background: radial-gradient(circle at 30% 28%, #3a2463 0%, #241443 42%, #120a24 100%);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800; color: #f3e8ff;
+    border: 1px solid rgba(168,85,247,0.55);
+    text-shadow: 0 0 12px rgba(216,180,254,0.95);
+    box-shadow: 0 0 18px rgba(168,85,247,0.50), 0 0 42px rgba(168,85,247,0.20),
+                inset 0 -6px 12px rgba(0,0,0,0.45), inset 0 4px 10px rgba(168,85,247,0.18);
+}
+.period-sum { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+.period-sum strong { color: var(--neon-bright); font-weight: 700; text-shadow: 0 0 10px rgba(192,132,252,0.7); }
+
+.countdown-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ring-wrap { position: relative; width: 72px; height: 72px; }
+.ring-bg { fill:none; stroke:rgba(168,85,247,0.18); stroke-width:3; }
+.ring-prog {
+    fill:none; stroke:url(#goldGrad); stroke-width:3; stroke-linecap:round;
+    stroke-dasharray:188.5; stroke-dashoffset:188.5;
+    transform:rotate(-90deg); transform-origin:50% 50%;
+    transition: stroke-dashoffset 0.5s linear;
+    filter: drop-shadow(0 0 5px rgba(168,85,247,0.95));
+}
+.ring-txt {
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    font-size:14px; font-weight:700; color:var(--text-primary);
+    text-shadow: 0 0 10px rgba(192,132,252,0.8);
+}
+.next-label { font-size: 10px; color:var(--text-muted); }
+
+.mode-tip { font-size: 10px; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; padding: 0 4px; text-shadow: 0 1px 2px #000;}
+.status-dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; }
+.status-dot.online { background:#4ade80; box-shadow: 0 0 10px rgba(74,222,128,0.85); }
+.status-dot.offline { background:#f472b6; box-shadow: 0 0 10px rgba(244,114,182,0.7); }
+
+.pillars { display:flex; gap:8px; }
+.pillar {
+    flex:1; text-align:center; padding:14px 4px;
+    background: rgba(28,17,48,0.78);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(168,85,247,0.30);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 18px rgba(124,58,237,0.14);
+    transition: var(--transition);
+}
+.pillar:hover { box-shadow: var(--neon-glow); border-color: rgba(192,132,252,0.6); }
+.pillar-rank { font-size:10px; color:var(--text-muted); margin-bottom:5px; letter-spacing:1px; }
+.pillar-type {
+    font-size:20px; font-weight:800; color:#f5edff; margin-bottom:5px;
+    text-shadow: 0 0 14px rgba(192,132,252,0.95), 0 0 30px rgba(168,85,247,0.45);
+}
+.pillar-votes {
+    font-size:10px; background:rgba(168,85,247,0.14); padding:2px 10px; border-radius:16px;
+    display:inline-block; color: var(--neon-bright); border:1px solid rgba(168,85,247,0.30);
+}
+.pillar.kill { border-color: rgba(244,114,182,0.5); }
+.pillar.kill .pillar-type { color:#fda4af; text-shadow:0 0 14px rgba(244,114,182,0.8); }
+.pillar.kill .pillar-votes { background:rgba(244,114,182,0.14); color:#fda4af; border-color:rgba(244,114,182,0.35); }
+
+.formula-box {
+    margin-top:10px; padding:10px 12px;
+    background: rgba(28,17,48,0.6);
+    border:1px dashed rgba(168,85,247,0.28);
+    border-radius: var(--radius-sm);
+    font-size:10.5px; line-height:1.6; color:var(--text-secondary);
+    word-break: break-all;
+}
+.formula-box b { color: var(--neon-bright); }
+
+.mid-ad {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(90deg, rgba(124,58,237,0.3), rgba(217,70,239,0.5), rgba(124,58,237,0.3));
+    padding: 12px;
+    margin: 14px 0;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--neon-pink);
+    text-shadow: 0 0 10px #fff, 0 0 20px var(--neon-pink);
+    box-shadow: 0 0 15px rgba(217,70,239,0.4);
+    animation: neonPulse 2s infinite alternate;
+}
+
+.seed-info { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:11px; color:var(--text-secondary); gap:8px; flex-wrap:wrap; }
+.seed-info strong { color: var(--neon-bright); font-weight:700; text-shadow: 0 0 8px rgba(192,132,252,0.7); }
+
+.scan-btn {
+    width:100%; padding:12px;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(192,132,252,0.35);
+    font-size: 13px; font-weight: 800;
+    cursor: pointer;
+    background: linear-gradient(135deg, #6d28d9 0%, #a855f7 50%, #d946ef 100%);
+    background-size: 200% 200%;
+    color: #fff;
+    letter-spacing: .3px;
+    text-shadow: 0 0 10px rgba(255,255,255,0.65);
+    animation: btnGrad 3.5s ease infinite;
+    transition: transform .2s ease;
+}
+.scan-btn:hover { transform: translateY(-1px); animation-play-state: running; }
+.scan-btn:active { transform: scale(0.97); }
+.scan-btn:disabled { opacity: 0.45; cursor: not-allowed; animation: none; }
+@keyframes btnGrad { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+.btn-group { display: flex; gap: 10px; }
+.btn-group .scan-btn { width: auto; flex: 1; }
+
+.btn-ai {
+    flex: 1;
+    border: 1px solid rgba(217,70,239,0.40);
+    border-radius: var(--radius-full);
+    padding: 12px 10px;
+    font-size: 13px; font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .25s ease;
+    letter-spacing: .2px;
+    position: relative;
+    background: linear-gradient(135deg, #4c1d95 0%, #8b5cf6 55%, #d946ef 100%);
+    background-size: 200% 200%;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255,255,255,0.6);
+    animation: btnGrad 3.5s ease infinite;
+}
+.btn-ai:hover { transform: translateY(-1px); }
+.btn-ai:active { transform: scale(0.96); }
+.btn-ai:disabled { opacity: 0.45; cursor: not-allowed; transform: none; animation: none; }
+
+.scan-progress { margin-top: 12px; }
+.scan-bar { height: 6px; background: rgba(168,85,247,0.12); border-radius: 3px; overflow: hidden; }
+.scan-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7c3aed, #a855f7, #d946ef);
+    border-radius: 3px; transition: width 0.2s; width: 0%;
+    box-shadow: 0 0 14px rgba(168,85,247,0.85);
+}
+.scan-text { font-size: 10px; color: var(--text-muted); text-align: center; margin-top: 6px; }
+
+.top5-list { margin-top: 12px; }
+.rank-item {
+    display: flex; align-items: center; gap: 10px; justify-content: space-between;
+    padding: 9px 12px; margin-bottom: 6px;
+    background: rgba(28,17,48,0.78);
+    border: 1px solid rgba(168,85,247,0.24);
+    border-radius: 12px; font-size: 12px; cursor: pointer;
+    transition: var(--transition);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.rank-item:hover { box-shadow: var(--neon-glow); }
+.rank-item.active {
+    border-color: var(--neon-bright);
+    background: rgba(168,85,247,0.16);
+    box-shadow: var(--neon-glow);
+}
+.rank-item .rank-no {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 12px;
+    background: rgba(168,85,247,0.14); color: var(--neon-bright);
+    flex: none;
+}
+.rank-item.r0 .rank-no { background: linear-gradient(135deg, #FDE68A, #F59E0B); color: #1a1205; }
+.rank-item.r1 .rank-no { background: linear-gradient(135deg, #E5E7EB, #9CA3AF); color: #1a1205; }
+.rank-item.r2 .rank-no { background: linear-gradient(135deg, #FCD9B8, #B45309); color: #1a1205; }
+.rank-item .rank-main { flex: 1; min-width: 0; }
+.rank-item .rank-range {
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-weight: 700; color: var(--neon-bright); font-size: 12px;
+    word-break: break-all;
+    text-shadow: 0 0 10px rgba(192,132,252,0.6);
+}
+.rank-item .rank-sub { color: var(--text-muted); font-size: 9.5px; margin-top: 2px; line-height: 1.45; word-break: break-all; }
+.rank-item .rank-score {
+    font-weight: 700; color: var(--success); font-size: 13px; flex: none;
+    text-shadow: 0 0 10px rgba(74,222,128,0.65);
+}
+
+.backtest-stats { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.backtest-stat {
+    flex:1; min-width: 70px; text-align:center; padding:8px 4px;
+    background: rgba(28,17,48,0.78);
+    border-radius: var(--radius-sm);
+    border:1px solid rgba(168,85,247,0.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.backtest-stat .num {
+    font-size:15px; font-weight:800; color: var(--neon-bright);
+    text-shadow: 0 0 12px rgba(192,132,252,0.85);
+}
+.backtest-stat .label { font-size:9px; color:var(--text-muted); margin-top:2px; }
+
+.backtest-table-wrap { border-radius: var(--radius-sm); max-height: 420px; overflow-y: auto; }
+.backtest-table { width:100%; border-collapse:collapse; font-size:10px; }
+.backtest-table th {
+    background: rgba(124,58,237,0.22); color: var(--gold-light);
+    padding:6px 3px; text-align:center; font-weight:700; font-size:9px;
+    position: sticky; top: 0; backdrop-filter: blur(8px);
+    text-shadow: 0 0 8px rgba(192,132,252,0.6);
+}
+.backtest-table td {
+    padding:6px 3px; text-align:center;
+    border-bottom:1px solid rgba(168,85,247,0.12);
+    color: var(--text-secondary);
+}
+.backtest-table .hit { color:#4ade80; font-weight:700; text-shadow: 0 0 8px rgba(74,222,128,0.7); }
+.backtest-table .miss { color:#f472b6; font-weight:700; text-shadow: 0 0 8px rgba(244,114,182,0.6); }
+
+.footer { text-align:center; padding:14px; font-size:10px; color:var(--text-muted); text-shadow: 0 1px 2px #000;}
+
+.bottom-fixed-ad {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(10, 5, 18, 0.95);
+    border-top: 2px solid var(--neon-bright);
+    box-shadow: 0 -5px 20px rgba(168,85,247,0.4);
+    z-index: 999;
+    text-align: center;
+    padding: 12px;
+    backdrop-filter: blur(10px);
+}
+.bottom-fixed-ad .ad-content {
+    font-size: 14px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 8px #d946ef, 0 0 15px #d946ef;
+    letter-spacing: 1px;
+    animation: pulseText 1.5s infinite alternate;
+}
+@keyframes pulseText {
+    0% { opacity: 0.8; transform: scale(0.98); }
+    100% { opacity: 1; transform: scale(1.02); }
+}
+
+.toast {
+    position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+    background: rgba(28,14,48,0.94);
+    border: 1px solid rgba(168,85,247,0.55);
+    color:#f3e8ff; padding:10px 20px; border-radius:24px; font-size:12px;
+    z-index:999; opacity:0; transition:.3s; pointer-events:none; max-width:90%;
+    text-align:center;
+    box-shadow: 0 0 22px rgba(168,85,247,0.55);
+    text-shadow: 0 0 10px rgba(192,132,252,0.6);
+}
+.toast.show { opacity:1; }
+
+@media(max-width:400px){
+    body { padding: 90px 10px 90px; }
+    .card { padding: 16px 14px; }
+    .ball { width: 46px; height: 46px; font-size: 18px; }
+    .pillars { flex-direction: column; gap: 6px; }
+    .brand-text h2 { font-size: 16px; }
+    .top-left-logo { width: 80px; top: -5px; left: 5px; }
+    .nav-bar { padding-left: 80px; }
+}
+
+#confetti-container { position: fixed; top:0; left:0; width:100vw; height:100vh; pointer-events: none; z-index: 88888; overflow: hidden; }
+.confetti-piece {
+    position: absolute; width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px; color: rgba(168,85,247,0.45);
+    text-shadow: 0 0 14px rgba(168,85,247,0.55);
+    animation: confettiFall linear forwards; pointer-events: none;
+}
+.confetti-piece::before { content: "❄"; line-height: 1; }
+@keyframes confettiFall {
+    0% { transform: translateY(-60px) rotate(0deg) scale(0.8); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg) scale(0.3); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<img src="https://s11.ax1x.com/2024/03/10/pF8Kq3d.jpg" alt="Logo" class="top-left-logo" style="object-fit: cover;">
+
+<div class="bg-marquee-container">
+    <div class="bg-marquee-text">
+        旺旺393325400 永恒国标🀄🈵🥩<br><br>
+        定制预测认准山鸡 旺旺号393325400<br><br>
+        群号9533333 永恒国标🀄🈵🥩<br><br>
+        定制预测认准山鸡 旺旺号393325400 <br><br>
+        旺旺群9533333 永恒国标🀄🈵🥩<br><br>
+        定制预测认准山鸡 旺旺号393325400
+    </div>
+</div>
+
+<div class="top-banner">
+    <span>📢 定制预测认准山鸡：旺旺号393325400 ｜ 官方群号 9533333 ｜永恒国标🀄🈵🥩 📢 定制预测认山鸡：旺旺号 393325400｜ 官方群号 9533333 ｜ 永恒国标🀄🈵🥩</span>
+</div>
+
+<div id="confetti-container"></div>
+<div class="main-container">
+    
+    <div class="nav-bar">
+        <div class="brand">
+            <div class="brand-text"><h2>破坏区间三转二</h2><p>✨双引擎 × 50万参数扫描✨</p></div>
+        </div>
+        <button class="theme-btn" id="themeToggle">🚪</button>
+    </div>
+
+    <div class="card oracle-row">
+        <div class="draw-info">
+            <div class="draw-label">上期开奖</div>
+            <div class="balls">
+                <div class="ball" id="ball1">--</div>
+                <div class="ball" id="ball2">--</div>
+                <div class="ball" id="ball3">--</div>
+            </div>
+            <div class="period-sum"><strong id="lastNbr">----期</strong> 和值 <span id="lastSum">--</span> / <span id="lastType">--</span></div>
+        </div>
+        <div class="countdown-box">
+            <div class="ring-wrap">
+                <svg width="72" height="72" viewBox="0 0 80 80">
+                    <defs>
+                        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#7c3aed" />
+                            <stop offset="50%" stop-color="#a855f7" />
+                            <stop offset="100%" stop-color="#d946ef" />
+                        </linearGradient>
+                    </defs>
+                    <circle class="ring-bg" cx="40" cy="40" r="32" />
+                    <circle class="ring-prog" id="ringProg" cx="40" cy="40" r="32" />
+                </svg>
+                <div class="ring-txt" id="countText">00:00</div>
+            </div>
+            <div class="next-label">距下期开奖</div>
+        </div>
+    </div>
+    
+    <div class="mode-tip">
+        <span></span>
+        <span><span class="status-dot offline" id="statusDot"></span><span id="statusText">离线模式</span></span>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🔮 下期 3转2（2推荐 + 1杀组）</div>
+        <div class="pillars">
+            <div class="pillar"><div class="pillar-rank">推荐一</div><div class="pillar-type" id="p1">--</div><div class="pillar-votes">核心</div></div>
+            <div class="pillar"><div class="pillar-rank">推荐二</div><div class="pillar-type" id="p2">--</div><div class="pillar-votes">核心</div></div>
+            <div class="pillar kill"><div class="pillar-rank">杀组</div><div class="pillar-type" id="p3">--</div><div class="pillar-votes">剔除</div></div>
+        </div>
+        <div class="formula-box" id="formulaBox">等待数据...</div>
+    </div>
+
+    <div class="mid-ad">
+        👑 定制预测认准山鸡 👑<br>
+        旺旺号 393325400｜ 群号 9533333
+    </div>
+
+    <div class="card">
+        <div class="card-title">🎯 山鸡区间 · 50万参数扫描</div>
+        <div class="seed-info">
+            <span>当前参数：<strong id="currentParams">--</strong></span>
+            <span>3转2命中：<strong id="rangeRate">--%</strong></span>
+        </div>
+        <div class="btn-group" style="margin-bottom:10px;">
+            <button class="scan-btn" id="refreshPredictBtn">🔄 刷新预测</button>
+            <button class="scan-btn" id="rescanBtn">🔁 重新扫描</button>
+        </div>
+        <div class="btn-group">
+            <button class="scan-btn" id="scanBtn">🚀 开始50万扫描</button>
+            <button class="btn-ai" id="aiSelectBtn">🤖 选用TOP1参数</button>
+        </div>
+        <div class="scan-progress" id="scanProgress" style="display:none">
+            <div class="scan-bar"><div class="scan-fill" id="scanFill"></div></div>
+            <div class="scan-text" id="scanText">0%</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🏆 山鸡区间 · 参数排名 TOP10</div>
+        <div class="top5-list" id="rankingList">
+            <div style="text-align:center;padding:16px;color:var(--text-muted);font-size:11px;">等待扫描...</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📊 双引擎回测（近50期）</div>
+        <div class="backtest-stats">
+            <div class="backtest-stat"><div class="num" id="btTotal">--</div><div class="label">总期数</div></div>
+            <div class="backtest-stat"><div class="num" id="btHit">--</div><div class="label">3转2命中</div></div>
+            <div class="backtest-stat"><div class="num" id="btRate">--</div><div class="label">3转2命中率</div></div>
+            <div class="backtest-stat"><div class="num" id="btA">--</div><div class="label">A命中率</div></div>
+            <div class="backtest-stat"><div class="num" id="btB">--</div><div class="label">B命中率</div></div>
+            <div class="backtest-stat"><div class="num" id="btKill">--</div><div class="label">杀组准确</div></div>
+        </div>
+        <div class="backtest-table-wrap">
+            <table class="backtest-table">
+                <thead>
+                    <tr><th>期号</th><th>开奖</th><th>和值</th><th>3转2</th><th>杀组</th><th>结果</th></tr>
+                </thead>
+                <tbody id="backtestBody">
+                    <tr><td colspan="6" style="padding:16px;color:var(--text-muted);">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="mid-ad" style="background: linear-gradient(90deg, rgba(217,70,239,0.3), rgba(124,58,237,0.5), rgba(217,70,239,0.3));">
+        🔥 永恒国标 🀄🈵🥩 🔥<br>
+        旺旺号  393325400｜ 群号 9533333
+    </div>
+
+    <div class="footer">山鸡区间三转二 · 双引擎融合<br>认准旺旺：393325400</div>
+</div>
+
+<div class="bottom-fixed-ad">
+    <div class="ad-content">
+        ⚠️ 定制预测认准山鸡 · 旺旺号 393325400· 群号 9533333⚠️
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+'use strict';
+
+function $(id){ return document.getElementById(id); }
+
+var toastTimer = null;
+function showToast(msg){
+    var t = $('toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+function getTypeFromSum(sum){
+    if(sum === undefined || sum === null || isNaN(sum)) return '--';
+    return (sum < 14 ? '小' : '大') + (sum % 2 === 0 ? '双' : '单');
+}
+
+var SEQUENCES = [
+    [0,3,9,12,15,18,21,24,27],
+    [1,4,7,10,13,16,19,22,25],
+    [2,5,8,11,14,17,20,23,26]
+];
+
+var COMBINATION_RULES = {
+    sameSequence: {
+        '大单': ['大单','大双','小单'],
+        '大双': ['大双','大单','小双'],
+        '小单': ['小单','小双','大单'],
+        '小双': ['小双','小单','大双']
+    },
+    diffSequence: {
+        '大单': ['大单','小单','小双'],
+        '大双': ['大双','小双','小单'],
+        '小单': ['小单','大单','大双'],
+        '小双': ['小双','大双','大单']
+    }
+};
+
+function mulberry32(a){
+    return function(){
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        var t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+}
+
+function splitAndSum(val){
+    var s = String(val).replace(/[^0-9]/g, '');
+    var sum = 0;
+    for(var i=0;i<s.length;i++) sum += parseInt(s[i],10);
+    return sum;
+}
+
+function getSequenceIndexes(n){
+    var idx = [];
+    for(var i=0;i<SEQUENCES.length;i++){
+        if(SEQUENCES[i].indexOf(n) !== -1) idx.push(i);
+    }
+    return idx;
+}
+
+function isSameSequence(a, b){
+    var ia = getSequenceIndexes(a), ib = getSequenceIndexes(b);
+    for(var i=0;i<ia.length;i++){
+        if(ib.indexOf(ia[i]) !== -1) return true;
+    }
+    return false;
+}
+
+// 【只改了这里】将区间参数加入哈希，打破随机锁死，算法逻辑完全没变
+function engineA(prevSum, prevType, expect, range){
+    var min = range[0], max = range[1];
+    
+    // 使用字符串哈希，把 min 和 max 也变成种子的核心成分
+    var seedStr = String(expect) + '_' + min.toFixed(3) + '_' + max.toFixed(3);
+    var seed = 0;
+    for (var i = 0; i < seedStr.length; i++) {
+        seed = ((seed << 5) - seed) + seedStr.charCodeAt(i);
+        seed |= 0; 
+    }
+    
+    var rand = mulberry32(seed);
+    var r = rand() * (max - min) + min;
+    
+    var product = r * prevSum;
+    var rounded = product.toFixed(3);
+    var finalSum = splitAndSum(rounded);
+    var finalType = getTypeFromSum(finalSum);
+
+    var randFirstThree = String(r.toFixed(3)).replace('.', '').slice(0,3);
+    var randSum = splitAndSum(randFirstThree);
+    var randNorm = ((randSum % 28) + 28) % 28;
+    var sameSeq = isSameSequence(randNorm, prevSum);
+
+    var table = sameSeq ? COMBINATION_RULES.sameSequence : COMBINATION_RULES.diffSequence;
+    var groups = table[finalType] || [];
+
+    return { r: r, product: product, finalSum: finalSum, finalType: finalType, sameSeq: sameSeq, groups: groups };
+}
+
+var KILL_RULES = {
+    '大双': { kill: '小单', recommend: ['大双','小单','小双'] },
+    '大单': { kill: '小双', recommend: ['大双','小单','大单'] },
+    '小单': { kill: '大双', recommend: ['大单','小单','小双'] },
+    '小双': { kill: '大单', recommend: ['大双','小双','大单'] }
+};
+
+var FORMULA_VARIANTS = [
+    { id:'v1', name:'P5+P6-off',       calc:function(h,off){ return h[4].sum + h[5].sum - off; } },
+    { id:'v2', name:'P4+P5+P6-off-P4', calc:function(h,off){ return h[3].sum + h[4].sum + h[5].sum - off - h[3].sum; } },
+    { id:'v3', name:'P1+P2+P3-off-P4', calc:function(h,off){ return h[0].sum + h[1].sum + h[2].sum - off - h[3].sum; } },
+    { id:'v4', name:'P1+P2+P3-off',    calc:function(h,off){ return h[0].sum + h[1].sum + h[2].sum - off; } },
+    { id:'v5', name:'P2+P3+P4-off',    calc:function(h,off){ return h[1].sum + h[2].sum + h[3].sum - off; } } // 新增变体达到50万组合
+];
+
+function engineB(history, params){
+    if(!history || history.length < 6) return null;
+    var variant = null;
+    for(var i=0;i<FORMULA_VARIANTS.length;i++){
+        if(FORMULA_VARIANTS[i].id === params.variant){ variant = FORMULA_VARIANTS[i]; break; }
+    }
+    if(!variant) return null;
+    var raw = variant.calc(history, params.offset);
+    var mod = params.mod;
+    var normalized = ((raw % mod) + mod) % mod;
+    var typeB = getTypeFromSum(normalized);
+    var rule = KILL_RULES[typeB];
+    return { raw: raw, normalized: normalized, typeB: typeB, kill: rule.kill, recommend: rule.recommend.slice() };
+}
+
+function combine3to2(A, B, params){
+    if(!A || !B) return null;
+    var kill = B.kill;
+    var pool = [];
+    A.groups.concat(B.recommend).forEach(function(t){
+        if(pool.indexOf(t) === -1) pool.push(t);
+    });
+    pool = pool.filter(function(t){ return t !== kill; });
+
+    function score(t){
+        var s = 0;
+        var inA = A.groups.indexOf(t) !== -1;
+        var inB = B.recommend.indexOf(t) !== -1;
+        if(inA) s += 2;
+        if(inB) s += 2;
+        if(inA && inB) s += params.wInter;
+        if(inA) s -= A.groups.indexOf(t) * params.wOrder;
+        if(inB) s -= B.recommend.indexOf(t) * params.wOrder;
+        return s;
+    }
+    pool.sort(function(x,y){ return score(y) - score(x); });
+
+    var final2 = pool.slice(0,2);
+    B.recommend.forEach(function(t){
+        if(final2.length >= 2) return;
+        if(t !== kill && final2.indexOf(t) === -1) final2.push(t);
+    });
+    A.groups.forEach(function(t){
+        if(final2.length >= 2) return;
+        if(t !== kill && final2.indexOf(t) === -1) final2.push(t);
+    });
+
+    return { final2: final2, kill: kill, A: A.groups.slice(), B: B.recommend.slice(), typeB: B.typeB };
+}
+
+var lotteryHistory = [];
+var rankingResults = [];
+var bestParams = {
+    range: [0.25, 0.55],
+    variant: 'v1',
+    offset: 9,
+    mod: 28,
+    wInter: 3,
+    wOrder: 0.1
+};
+var currentPrediction = null;
+var isScanning = false;
+var isInitialized = false;
+
+function renderLatest(){
+    if(!lotteryHistory || lotteryHistory.length === 0) return;
+    var l = lotteryHistory[0];
+    if(!l) return;
+    $('ball1').textContent = (l.nums && l.nums[0] !== undefined) ? l.nums[0] : '--';
+    $('ball2').textContent = (l.nums && l.nums[1] !== undefined) ? l.nums[1] : '--';
+    $('ball3').textContent = (l.nums && l.nums[2] !== undefined) ? l.nums[2] : '--';
+    $('lastNbr').textContent = (l.expect || '----') + '期';
+    $('lastSum').textContent = (l.sum !== undefined) ? l.sum : '--';
+    $('lastType').textContent = l.type || '--';
+}
+
+function renderPrediction(){
+    var p1 = $('p1'), p2 = $('p2'), p3 = $('p3'), fb = $('formulaBox');
+    if(!currentPrediction){
+        if(p1) p1.textContent = '--';
+        if(p2) p2.textContent = '--';
+        if(p3) p3.textContent = '--';
+        if(fb) fb.textContent = '数据不足，等待加载...';
+        return;
+    }
+    var p = currentPrediction;
+    if(p1) p1.textContent = p.final2[0] || '--';
+    if(p2) p2.textContent = p.final2[1] || '--';
+    if(p3) p3.textContent = p.kill || '--';
+    if(fb){
+        fb.innerHTML =
+            '引擎B：<b>' + p.B.typeB + '</b>（raw ' + p.B.raw + ' → 模' + bestParams.mod + ' = ' + p.B.normalized + '）<br>' +
+            '杀组：<b>' + p.kill + '</b> ｜ B推荐：' + p.B.recommend.join('、') + '<br>' +
+            '引擎A：' + p.A.join('、') + '<br>' +
+            '参数：' + bestParams.variant + ' / off=' + bestParams.offset + ' / mod=' + bestParams.mod +
+            ' / wInter=' + bestParams.wInter + ' / wOrder=' + bestParams.wOrder;
+    }
+}
+
+function renderSelected(){
+    var cur = $('currentParams'), rate = $('rangeRate');
+    if(cur){
+        cur.textContent = '[' + bestParams.range[0].toFixed(3) + ',' + bestParams.range[1].toFixed(3) + '] ' +
+            bestParams.variant + ' off' + bestParams.offset + ' mod' + bestParams.mod +
+            ' w' + bestParams.wInter + '/' + bestParams.wOrder;
+    }
+    if(rate){
+        var stats = calcBacktest();
+        rate.textContent = stats ? stats.rateC.toFixed(1) + '%' : '--%';
+    }
+}
+
+function renderRanking(){
+    var el = $('rankingList');
+    if(!el) return;
+    if(!rankingResults || rankingResults.length === 0){
+        el.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:11px;">等待扫描...</div>';
+        return;
+    }
+    el.innerHTML = '';
+    rankingResults.slice(0,10).forEach(function(item, i){
+        var div = document.createElement('div');
+        var isActive = item.params.range[0] === bestParams.range[0] &&
+                       item.params.range[1] === bestParams.range[1] &&
+                       item.params.variant === bestParams.variant &&
+                       item.params.offset === bestParams.offset &&
+                       item.params.mod === bestParams.mod &&
+                       item.params.wInter === bestParams.wInter &&
+                       item.params.wOrder === bestParams.wOrder;
+        div.className = 'rank-item r' + (i < 3 ? i : 3) + (isActive ? ' active' : '');
+        div.innerHTML =
+            '<div class="rank-no">' + (i+1) + '</div>' +
+            '<div class="rank-main">' +
+                '<div class="rank-range">[' + item.params.range[0].toFixed(3) + ',' + item.params.range[1].toFixed(3) + '] ' +
+                    item.params.variant + ' off' + item.params.offset + ' mod' + item.params.mod +
+                    ' w' + item.params.wInter + '/' + item.params.wOrder + '</div>' +
+                '<div class="rank-sub">A ' + item.rateA.toFixed(1) + '% ｜ B ' + item.rateB.toFixed(1) + '% ｜ 杀准 ' + item.killAcc.toFixed(1) + '% ｜ ' + item.total + '期</div>' +
+            '</div>' +
+            '<div class="rank-score">' + item.rateC.toFixed(1) + '%</div>';
+        div.addEventListener('click', function(){
+            bestParams = {
+                range: item.params.range.slice(),
+                variant: item.params.variant,
+                offset: item.params.offset,
+                mod: item.params.mod,
+                wInter: item.params.wInter,
+                wOrder: item.params.wOrder
+            };
+            currentPrediction = buildPrediction();
+            renderSelected();
+            renderPrediction();
+            renderRanking();
+            renderBacktest();
+            showToast('已切换参数');
+        });
+        el.appendChild(div);
+    });
+}
+
+function renderBacktest(){
+    var body = $('backtestBody');
+    if(!body) return;
+    var stats = calcBacktest();
+    if(!stats || stats.total === 0){
+        body.innerHTML = '<tr><td colspan="6" style="padding:16px;color:var(--text-muted);">数据不足</td></tr>';
+        return;
+    }
+    $('btTotal').textContent = stats.total;
+    $('btHit').textContent = stats.hitC;
+    $('btRate').textContent = stats.rateC.toFixed(1) + '%';
+    $('btA').textContent = stats.rateA.toFixed(1) + '%';
+    $('btB').textContent = stats.rateB.toFixed(1) + '%';
+    $('btKill').textContent = stats.killAcc.toFixed(1) + '%';
+
+    body.innerHTML = '';
+    stats.rows.forEach(function(r){
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td>' + r.expect + '</td>' +
+            '<td>' + r.nums.join('+') + '</td>' +
+            '<td>' + r.sum + '</td>' +
+            '<td>' + r.pred.join('/') + '</td>' +
+            '<td>' + r.kill + '</td>' +
+            '<td class="' + (r.hit ? 'hit' : 'miss') + '">' + (r.hit ? '中' : '未中') + '</td>';
+        body.appendChild(tr);
+    });
+}
+
+function setScanProgress(show, text, pct){
+    var wrap = $('scanProgress');
+    if(!wrap) return;
+    wrap.style.display = show ? 'block' : 'none';
+    if(text !== undefined){
+        var t = $('scanText');
+        if(t) t.textContent = text;
+    }
+    if(pct !== undefined){
+        var f = $('scanFill');
+        if(f) f.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    }
+}
+
+function buildPrediction(){
+    if(!lotteryHistory || lotteryHistory.length < 6) return null;
+    var latest = lotteryHistory[0];
+    var B = engineB(lotteryHistory, bestParams);
+    if(!B) return null;
+    var A = engineA(latest.sum, latest.type, latest.expect, bestParams.range);
+    var C = combine3to2(A, B, bestParams);
+    if(!C) return null;
+    C.B = B;
+    return C;
+}
+
+function predictForIndexWithParams(i, params){
+    if(i + 6 >= lotteryHistory.length) return null;
+    var prev = lotteryHistory[i+1];
+    var historySlice = lotteryHistory.slice(i+1);
+    var B = engineB(historySlice, params);
+    if(!B) return null;
+    var A = engineA(prev.sum, prev.type, lotteryHistory[i].expect, params.range);
+    var C = combine3to2(A, B, params);
+    if(!C) return null;
+    return { A: A, B: B, C: C };
+}
+
+function calcBacktest(){
+    if(!lotteryHistory || lotteryHistory.length < 8) return null;
+    var maxN = Math.min(50, lotteryHistory.length - 7);
+    var rows = [];
+    var hitC = 0, hitA = 0, hitB = 0, killOk = 0, total = 0;
+
+    for(var i=0; i<maxN; i++){
+        var actual = lotteryHistory[i];
+        var pred = predictForIndexWithParams(i, bestParams);
+        if(!pred) continue;
+        var inC = pred.C.final2.indexOf(actual.type) !== -1;
+        var inA = pred.A.groups.indexOf(actual.type) !== -1;
+        var inB = pred.B.recommend.indexOf(actual.type) !== -1;
+        var killOkThis = actual.type !== pred.C.kill;
+
+        if(inC) hitC++;
+        if(inA) hitA++;
+        if(inB) hitB++;
+        if(killOkThis) killOk++;
+        total++;
+
+        rows.push({
+            expect: actual.expect,
+            nums: actual.nums,
+            sum: actual.sum,
+            type: actual.type,
+            pred: pred.C.final2,
+            kill: pred.C.kill,
+            hit: inC
+        });
+    }
+
+    if(total === 0) return null;
+    return {
+        total: total,
+        hitC: hitC,
+        hitA: hitA,
+        hitB: hitB,
+        rateC: hitC / total * 100,
+        rateA: hitA / total * 100,
+        rateB: hitB / total * 100,
+        killAcc: killOk / total * 100,
+        rows: rows
+    };
+}
+
+function generateRangePool(){
+    var pool = [];
+    // min 从 0.010 到 0.850，步长 0.002 (缩小步长以控制基础区间数量)
+    for(var min = 10; min <= 850; min += 2){
+        // max 从 min + 0.020 到 0.900，步长 0.002
+        for(var max = min + 20; max <= 900; max += 2){
+            pool.push([min / 1000, max / 1000]);
+        }
+    }
+    return pool;
+}
+
+function generateParamPool(){
+    // 基础区间约 10万个，结合 5 个变体，总组合数达到 50万
+    var ranges = generateRangePool(); // 约 10万
+    var variants = ['v1','v2','v3','v4','v5']; // 5个变体
+    var pool = [];
+    for(var i=0;i<ranges.length;i++){
+        for(var v=0; v<variants.length; v++){
+            pool.push({
+                range: ranges[i],
+                variant: variants[v],
+                offset: 9,
+                mod: 28,
+                wInter: 3,
+                wOrder: 0.1
+            });
+        }
+    }
+    return pool;
+}
+
+function evaluateParams(params){
+    if(!lotteryHistory || lotteryHistory.length < 8) return null;
+    var maxN = Math.min(27, lotteryHistory.length - 7);
+    var hitC = 0, hitA = 0, hitB = 0, killOk = 0, total = 0;
+    for(var i=0; i<maxN; i++){
+        var actual = lotteryHistory[i];
+        var pred = predictForIndexWithParams(i, params);
+        if(!pred) continue;
+        if(pred.C.final2.indexOf(actual.type) !== -1) hitC++;
+        if(pred.A.groups.indexOf(actual.type) !== -1) hitA++;
+        if(pred.B.recommend.indexOf(actual.type) !== -1) hitB++;
+        if(actual.type !== pred.C.kill) killOk++;
+        total++;
+    }
+    if(total === 0) return null;
+    return {
+        params: params,
+        total: total,
+        hitA: hitA,
+        hitB: hitB,
+        hitC: hitC,
+        killOk: killOk,
+        rateA: hitA/total*100,
+        rateB: hitB/total*100,
+        rateC: hitC/total*100,
+        killAcc: killOk/total*100
+    };
+}
+
+async function startMassScan(){
+    if(isScanning) return;
+    if(!lotteryHistory || lotteryHistory.length < 8){
+        showToast('数据不足，无法扫描');
+        return;
+    }
+    isScanning = true;
+    var btn = $('scanBtn');
+    if(btn){ btn.disabled = true; btn.textContent = '⏳ 扫描中...'; }
+
+    try{
+        var pool = generateParamPool();
+        var total = pool.length;
+        var results = [];
+        var CHUNK = 1000; // 每次处理1000个，加快分片
+
+        setScanProgress(true, '准备扫描 ' + total + ' 组参数...', 0);
+        await sleep(30);
+
+        for(var i=0; i<total; i++){
+            var r = evaluateParams(pool[i]);
+            if(r) results.push(r);
+
+            if(i % CHUNK === 0){
+                var pct = Math.round(i / total * 100);
+                setScanProgress(true, '扫描中 ' + pct + '% (' + (i+1) + '/' + total + ')', pct);
+                await sleep(0);
+            }
+        }
+
+        results.sort(function(a,b){ return b.rateC - a.rateC; });
+        rankingResults = results.slice(0, 10);
+        if(rankingResults.length > 0){
+            var top = rankingResults[0].params;
+            bestParams = {
+                range: top.range.slice(),
+                variant: top.variant,
+                offset: top.offset,
+                mod: top.mod,
+                wInter: top.wInter,
+                wOrder: top.wOrder
+            };
+        }
+        currentPrediction = buildPrediction();
+        renderSelected();
+        renderPrediction();
+        renderRanking();
+        renderBacktest();
+        showToast('扫描完成：共 ' + total + ' 组参数');
+    }catch(e){
+        console.error(e);
+        showToast('扫描失败');
+    }finally{
+        isScanning = false;
+        if(btn){ btn.disabled = false; btn.textContent = '🚀 开始50万扫描'; }
+        setScanProgress(false);
+    }
+}
+
+async function refreshPrediction(){
+    if(window.isFetching){ showToast('正在刷新，请稍候...'); return; }
+    var btn = $('refreshPredictBtn');
+    if(btn){ btn.disabled = true; btn.textContent = '⏳ 刷新中...'; }
+    try{
+        await fetchLotteryData(true);
+        currentPrediction = buildPrediction();
+        renderLatest();
+        renderPrediction();
+        renderBacktest();
+        renderSelected();
+        showToast('✅ 已刷新最新数据');
+    }catch(e){
+        console.error(e);
+        showToast('刷新失败，请重试');
+    }finally{
+        if(btn){ btn.disabled = false; btn.textContent = '🔄 刷新预测'; }
+    }
+}
+
+async function fetchLotteryData(silent){
+    if(window.isFetching) return;
+    window.isFetching = true;
+    try{
+        var res = await fetch('https://pc28.help/api/kj.json?nbr=100&_t=' + Date.now(), {signal: AbortSignal.timeout(15000)});
+        var json = await res.json();
+
+        var items = null;
+        if(json && json.data && Array.isArray(json.data) && json.data.length > 0) items = json.data;
+        else if(json && json.list && Array.isArray(json.list) && json.list.length > 0) items = json.list;
+        else if(Array.isArray(json)) items = json;
+        else return;
+        if(!items || items.length === 0) return;
+
+        var adapted = items.map(function(item){
+            var nums = null, issue = '', openTime = null;
+
+            if(item.number && typeof item.number === 'string'){
+                var parts = item.number.split('+').map(Number);
+                if(parts.length === 3 && parts.every(function(n){ return !isNaN(n); })) nums = parts;
+            }
+            if(!nums){
+                var a = parseInt(item.a !== undefined ? item.a : (item.number1 !== undefined ? item.number1 : (item.num1 !== undefined ? item.num1 : 0)));
+                var b = parseInt(item.b !== undefined ? item.b : (item.number2 !== undefined ? item.number2 : (item.num2 !== undefined ? item.num2 : 0)));
+                var c = parseInt(item.c !== undefined ? item.c : (item.number3 !== undefined ? item.number3 : (item.num3 !== undefined ? item.num3 : 0)));
+                if(!isNaN(a) && !isNaN(b) && !isNaN(c) && a >= 0 && b >= 0 && c >= 0) nums = [a, b, c];
+            }
+            if(!nums) return null;
+
+            issue = String(
+                item.issue !== undefined ? item.issue :
+                (item.expect !== undefined ? item.expect :
+                (item.period !== undefined ? item.period :
+                (item.nbr !== undefined ? item.nbr : '')))
+            );
+
+            if(item.opentime){ try{ openTime = new Date(item.opentime).getTime() / 1000; }catch(e){} }
+            if(!openTime) openTime = Date.now() / 1000;
+
+            var sum = nums.reduce(function(s, v){ return s + v; }, 0);
+            return {expect: issue || '未知期号', nums: nums, sum: sum, type: getTypeFromSum(sum), opentime: openTime};
+        }).filter(function(item){ return item !== null && item.expect !== ''; });
+
+        adapted.sort(function(a, b){ return (parseInt(b.expect) || 0) - (parseInt(a.expect) || 0); });
+
+        if(adapted.length >= 20){
+            var newPeriod = adapted.length > 0 ? adapted[0].expect : null;
+            lotteryHistory = adapted.slice(0, 95);
+
+            var dot = $('statusDot'), txt = $('statusText');
+            if(dot) dot.className = 'status-dot online';
+            if(txt) txt.textContent = '在线 · ' + newPeriod;
+
+            currentPrediction = buildPrediction();
+            renderLatest();
+            renderPrediction();
+            renderSelected();
+            renderBacktest();
+            if(adapted[0].opentime) startCountdown(adapted[0].opentime);
+            isInitialized = true;
+        }else{
+            if(!silent){
+                var txt2 = $('statusText');
+                if(txt2) txt2.textContent = '数据不足，重试中';
+            }
+        }
+    }catch(e){
+        var dot2 = $('statusDot'), txt3 = $('statusText');
+        if(dot2) dot2.className = 'status-dot offline';
+        if(txt3) txt3.textContent = '离线模式';
+    }finally{
+        window.isFetching = false;
+    }
+}
+
+function startCountdown(openTime){
+    if(window.countdownInterval) clearInterval(window.countdownInterval);
+    var PERIOD = 210;
+    var ring = $('ringProg');
+    var C = 2 * Math.PI * 32;
+
+    function update(){
+        try{
+            var now = Math.floor(Date.now() / 1000);
+            var baseTime = openTime || now;
+            var elapsed = now - baseTime;
+            var left = PERIOD - (elapsed % PERIOD);
+
+            if(left <= 5){
+                $('countText').textContent = '即将';
+                if(ring) ring.style.strokeDashoffset = 0;
+                return;
+            }
+            var m = Math.floor(left / 60);
+            var s = Math.floor(left % 60);
+            $('countText').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+            if(ring){
+                var prog = 1 - (left / PERIOD);
+                ring.style.strokeDasharray = C;
+                ring.style.strokeDashoffset = C * (1 - prog);
+            }
+        }catch(e){}
+    }
+    update();
+    window.countdownInterval = setInterval(update, 1000);
+}
+
+function initTheme(){
+    var btn = $('themeToggle');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+        document.body.classList.toggle('bg-image');
+        
+        if(document.body.classList.contains('bg-image')){
+            showToast('📸 已开启淡蓝色背景');
+        }else{
+            showToast('🌌 已恢复荧光黑背景');
+        }
+    });
+}
+
+(function initSnow(){
+    var container = $('confetti-container');
+    if(!container) return;
+    function spawn(){
+        var el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = (Math.random() * 100) + '%';
+        el.style.animationDuration = (6 + Math.random() * 6) + 's';
+        el.style.fontSize = (18 + Math.random() * 20) + 'px';
+        container.appendChild(el);
+        setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 12000);
+    }
+    setInterval(spawn, 900);
+})();
+
+function initEvents(){
+    var scanBtn = $('scanBtn');
+    if(scanBtn) scanBtn.addEventListener('click', function(){ startMassScan(); });
+
+    var aiBtn = $('aiSelectBtn');
+    if(aiBtn) aiBtn.addEventListener('click', function(){
+        if(rankingResults.length > 0){
+            var top = rankingResults[0].params;
+            bestParams = {
+                range: top.range.slice(),
+                variant: top.variant,
+                offset: top.offset,
+                mod: top.mod,
+                wInter: top.wInter,
+                wOrder: top.wOrder
+            };
+            currentPrediction = buildPrediction();
+            renderSelected();
+            renderPrediction();
+            renderRanking();
+            renderBacktest();
+            showToast('已选用TOP1参数');
+        }else{
+            showToast('请先扫描');
+        }
+    });
+
+    var refreshBtn = $('refreshPredictBtn');
+    if(refreshBtn) refreshBtn.addEventListener('click', function(){ refreshPrediction(); });
+
+    var rescanBtn = $('rescanBtn');
+    if(rescanBtn) rescanBtn.addEventListener('click', function(){ startMassScan(); });
+}
+
+function bootstrap(){
+    initEvents();
+    initTheme();
+    fetchLotteryData(false);
+}
+
+if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', bootstrap); }
+else { bootstrap(); }
+
+})();
+</script>
+</body>
+</html>
